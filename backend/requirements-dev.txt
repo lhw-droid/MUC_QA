@@ -1,0 +1,6 @@
+-r requirements.txt
+
+# 可选依赖：仅当你希望使用 pytest / httpx 来运行或扩展测试时才需要安装。
+# 内置测试套件使用标准库 unittest + urllib，不安装这里的包也能跑。
+pytest>=8.0
+httpx>=0.27
