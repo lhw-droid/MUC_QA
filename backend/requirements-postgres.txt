@@ -1,0 +1,9 @@
+# 使用 PostgreSQL 时额外需要的依赖
+#
+# 安装：
+#     pip install -r requirements-postgres.txt
+#
+# 说明：psycopg 3 的 [binary] 版本自带 libpq，Windows 下无需另外安装 PostgreSQL 客户端库。
+-r requirements.txt
+
+psycopg[binary]>=3.1
