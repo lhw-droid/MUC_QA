@@ -6,6 +6,7 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Optional
 
 import jwt
 from dotenv import load_dotenv
@@ -112,10 +113,10 @@ class QuestionIn(BaseModel):
 
 class AnswerIn(BaseModel):
     body: str = Field(min_length=1)
-    source_name: str | None = Field(default=None, max_length=120)
-    source_url: str | None = Field(default=None, pattern=r"^https?://", max_length=500)
-    applicable_scope: str | None = Field(default=None, max_length=120)
-    information_updated_at: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    source_name: Optional[str] = Field(default=None, max_length=120)
+    source_url: Optional[str] = Field(default=None, pattern=r"^https?://", max_length=500)
+    applicable_scope: Optional[str] = Field(default=None, max_length=120)
+    information_updated_at: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
 
 
 class CommentIn(BaseModel):
@@ -124,7 +125,7 @@ class CommentIn(BaseModel):
 
 class ProfileUpdate(BaseModel):
     username: str = Field(min_length=3, max_length=50)
-    avatar: str | None = Field(default=None, max_length=40)
+    avatar: Optional[str] = Field(default=None, max_length=40)
 
 
 def row(db, sql, params=()):
@@ -134,7 +135,7 @@ def row(db, sql, params=()):
     return dict(result)
 
 
-def user(token: HTTPAuthorizationCredentials | None = Depends(bearer)):
+def user(token: Optional[HTTPAuthorizationCredentials] = Depends(bearer)):
     if token is None:
         raise HTTPException(401, "请先登录")
     try:
