@@ -25,6 +25,8 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
+backend/.deps/
+backend/muc_qa.db
 
 # PyInstaller
 #   Usually these files are written by a python script from a template
