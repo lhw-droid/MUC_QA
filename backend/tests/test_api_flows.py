@@ -130,7 +130,7 @@ class QuestionCrudFlowTests(ApiTestCaseBase):
         self.assertEqual(question["likes_count"], 0)
         self.assertFalse(question["is_solved"])
         self.assertIsNone(question["accepted_answer_id"])
-        self.assertIsNone(question["is_liked"], "公开字段不应包含点赞状态")
+        self.assertIsNone(question["is_liked"], False, "新建问题时，作者尚未点赞")
 
     def test_create_question_without_token_is_unauthorized(self) -> None:
         response = self.client.post(
@@ -269,7 +269,7 @@ class QuestionQueryFlowTests(ApiTestCaseBase):
         self.assertEqual(self.list_items(tag=f"missing{self.tag}")["total"], 0)
 
     def test_filter_by_keyword_matches_title(self) -> None:
-        body = self.list_items(keyword=self.keyword, page_size=50)
+        body = self.list_items(q=self.keyword, page_size=50)
         self.assertEqual(body["total"], 1)
         self.assertEqual(body["items"][0]["id"], self.first["id"])
 

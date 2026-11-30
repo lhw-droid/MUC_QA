@@ -1,55 +1,108 @@
 <!doctype html>
-<script>location.replace('app.html'+location.hash)</script>
 <html lang="zh-CN">
+
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>MUC_QA 校园问答</title>
-  <style>
-    body{font:16px/1.6 system-ui,sans-serif;background:#f5f7fb;color:#1d2736;margin:0}
-    header{background:#17458b;color:white;padding:20px} main{max-width:900px;margin:24px auto;padding:0 16px}
-    section,article{background:white;border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 2px 12px #172a4410}
-    input,textarea,select,button{font:inherit;padding:9px;border:1px solid #b7c5d6;border-radius:7px;margin:4px}
-    textarea{width:95%;min-height:75px}button{background:#17458b;color:white;cursor:pointer}button.alt{background:#607188}
-    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.muted{color:#64748b}.error{color:#b42318}
-    h1,h2,h3{margin:0 0 10px}a{color:#17458b;cursor:pointer}
-  </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#174e62">
+    <title>民大问答 · MUC_QA</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body><header><h1>MUC_QA 校园问答</h1><span>学习答疑 · 选课经验 · 校园生活</span></header>
-<main>
-  <section id="auth">
-    <h2>登录 / 注册</h2>
-    <div class="row"><input id="username" placeholder="用户名"><input id="email" type="email" placeholder="邮箱（注册时填写）"><input id="password" type="password" placeholder="密码，至少8位">
-    <button onclick="register()">注册</button><button onclick="login()">登录</button><button class="alt" onclick="logout()">退出</button></div>
-    <div id="who" class="muted"></div>
-  </section>
-  <section><h2>浏览问题</h2><div class="row"><input id="search" placeholder="搜索关键词"><select id="filter"><option value="">全部分类</option><option>学习</option><option>选课</option><option>考试</option><option>图书馆</option><option>校园卡</option><option>宿舍</option><option>食堂</option><option>校园网络</option><option>办事流程</option><option>实习就业</option><option>校园生活</option><option>其他</option></select><select id="sort"><option value="newest">最新</option><option value="oldest">最早</option><option value="most_answered">回答最多</option></select><button onclick="page=1;loadQuestions()">搜索</button><button class="alt" onclick="showFavorites()">我的收藏</button><button class="alt" onclick="showMine()">我的提问</button></div><div id="questions"></div><div class="row"><button class="alt" onclick="changePage(-1)">上一页</button><span id="paging"></span><button class="alt" onclick="changePage(1)">下一页</button></div></section>
-  <section><h2>发布问题</h2><input id="title" placeholder="问题标题"><select id="category"><option>学习</option><option>选课</option><option>考试</option><option>图书馆</option><option>校园卡</option><option>宿舍</option><option>食堂</option><option>校园网络</option><option>办事流程</option><option>实习就业</option><option>校园生活</option><option>其他</option></select><textarea id="body" placeholder="描述你的问题"></textarea><button onclick="postQuestion()">发布</button></section>
-  <section id="detail" hidden></section><p id="message" role="status"></p>
-</main>
-<script>
-const API='http://127.0.0.1:8000/api/v1';let page=1,total=0,selected=null;
-const $=id=>document.getElementById(id);
-const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const token=()=>localStorage.getItem('muc_qa_token');
-function message(s,error=false){$('message').className=error?'error':'';$('message').textContent=s}
-async function request(path,method='GET',body){
-  const response=await fetch(API+path,{method,headers:{'Content-Type':'application/json',...(token()?{'Authorization':'Bearer '+token()}:{})},body:body?JSON.stringify(body):undefined});
-  if(response.status===204)return null;
-  const data=await response.json();if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail));return data;
-}
-async function run(fn){try{await fn();message('')}catch(e){message(e.message,true)}}
-function authFields(){return {username:$('username').value.trim(),password:$('password').value}}
-function who(){const name=localStorage.getItem('muc_qa_user');$('who').textContent=name?'当前用户：'+name:'当前未登录'}
-function register(){run(async()=>{await request('/auth/register','POST',{...authFields(),email:$('email').value.trim()});message('注册成功，请登录')})}
-function login(){run(async()=>{const data=await request('/auth/login','POST',authFields());localStorage.setItem('muc_qa_token',data.access_token);localStorage.setItem('muc_qa_user',data.user.username);who();message('登录成功')})}
-function logout(){localStorage.removeItem('muc_qa_token');localStorage.removeItem('muc_qa_user');who();message('已退出')}
-function loadQuestions(){run(async()=>{const p=new URLSearchParams({q:$('search').value,category:$('filter').value,sort:$('sort').value,page,size:10});const data=await request('/questions?'+p);total=data.total;$('questions').innerHTML=data.items.map(q=>`<article><h3><a data-id="${q.id}" class="open">${escapeHtml(q.title)}</a></h3><div class="muted">${escapeHtml(q.category)} · ${escapeHtml(q.author)} · ${q.answer_count} 个回答 · ${q.is_resolved?'已解决':'待解决'}</div><p>${escapeHtml(q.body)}</p></article>`).join('')||'<p>暂无问题</p>';$('paging').textContent=`第 ${page} 页，共 ${total} 条`;document.querySelectorAll('.open').forEach(a=>a.onclick=()=>openQuestion(Number(a.dataset.id)))})}
-function changePage(delta){const next=page+delta;if(next<1||(delta>0&&next>(Math.ceil(total/10)||1)))return;page=next;loadQuestions()}
-function postQuestion(){run(async()=>{await request('/questions','POST',{title:$('title').value.trim(),body:$('body').value.trim(),category:$('category').value});$('title').value='';$('body').value='';page=1;loadQuestions()})}
-function openQuestion(id){run(async()=>{selected=id;const [q,answers]=await Promise.all([request('/questions/'+id),request('/questions/'+id+'/answers')]);$('detail').hidden=false;$('detail').innerHTML=`<h2>${escapeHtml(q.title)}</h2><p>${escapeHtml(q.body)}</p><div class="muted">${escapeHtml(q.category)} · ${escapeHtml(q.author)} · ${q.is_resolved?'已解决':'待解决'}</div><button id="favorite">收藏/取消收藏</button><button id="resolve">标记已解决</button><h3>回答</h3>${answers.map(a=>`<article><p>${escapeHtml(a.body)}</p><div class="muted">${escapeHtml(a.author)} · ${a.likes} 赞 ${q.accepted_answer_id===a.id?'· 已采纳':''}</div><button class="like" data-id="${a.id}">点赞/取消</button><button class="accept" data-id="${a.id}">采纳</button></article>`).join('')||'<p>暂无回答</p>'}<textarea id="reply" placeholder="写下你的回答"></textarea><button id="submitReply">提交回答</button>`;$('favorite').onclick=()=>run(async()=>{await request('/questions/'+id+'/favorite','POST');message('收藏状态已更新')});$('resolve').onclick=()=>run(async()=>{await request('/questions/'+id+'/resolve','POST');openQuestion(id)});$('submitReply').onclick=()=>run(async()=>{await request('/questions/'+id+'/answers','POST',{body:$('reply').value.trim()});openQuestion(id)});document.querySelectorAll('.like').forEach(b=>b.onclick=()=>run(async()=>{await request('/answers/'+b.dataset.id+'/like','POST');openQuestion(id)}));document.querySelectorAll('.accept').forEach(b=>b.onclick=()=>run(async()=>{await request('/questions/'+id+'/accept/'+b.dataset.id,'POST');openQuestion(id)}));$('detail').scrollIntoView({behavior:'smooth'})})}
-function showFavorites(){run(async()=>{const items=await request('/me/favorites');$('questions').innerHTML=items.map(q=>`<article><h3><a class="saved" data-id="${q.id}">${escapeHtml(q.title)}</a></h3><p>${escapeHtml(q.body)}</p></article>`).join('')||'<p>暂无收藏</p>';$('paging').textContent=`我的收藏：${items.length} 条`;document.querySelectorAll('.saved').forEach(a=>a.onclick=()=>openQuestion(Number(a.dataset.id)))})}
-function showMine(){run(async()=>{const me=await request('/me');const found=[];for(let p=1;p<=10;p++){const data=await request('/questions?'+new URLSearchParams({page:p,size:100}));found.push(...data.items.filter(q=>q.author_id===me.id));if(p*100>=data.total)break}$('questions').innerHTML=found.map(q=>`<article><h3><a class="mine" data-id="${q.id}">${escapeHtml(q.title)}</a></h3><p>${escapeHtml(q.body)}</p><button class="edit" data-id="${q.id}">编辑</button><button class="remove" data-id="${q.id}">删除</button></article>`).join('')||'<p>暂无提问</p>';$('paging').textContent=`我的提问：${found.length} 条`;document.querySelectorAll('.mine').forEach(a=>a.onclick=()=>openQuestion(Number(a.dataset.id)));document.querySelectorAll('.edit').forEach(b=>b.onclick=()=>editQuestion(Number(b.dataset.id)));document.querySelectorAll('.remove').forEach(b=>b.onclick=()=>removeQuestion(Number(b.dataset.id)))})}
-function editQuestion(id){run(async()=>{const q=await request('/questions/'+id);const title=prompt('修改标题',q.title);if(title===null)return;const body=prompt('修改内容',q.body);if(body===null)return;await request('/questions/'+id,'PUT',{title:title.trim(),body:body.trim(),category:q.category});showMine()})}
-function removeQuestion(id){if(!confirm('确定删除此问题和全部回答吗？'))return;run(async()=>{await request('/questions/'+id,'DELETE');showMine()})}
-who();loadQuestions();
-</script></body></html>
+<body>
+    <header class="topbar">
+        <div class="top-inner"><a class="brand" href="#home" aria-label="民大问答首页"><span
+                    class="brand-icon">问</span><span>民大问答<small>MUC_QA</small></span></a>
+            <nav class="desktop-nav"><a href="#home">发现</a><a href="#ask">提问</a><a href="#saved">收藏</a><a
+                    href="#mine">我的</a></nav>
+            <div class="top-actions"><span id="mode" class="mode"></span><button id="authButton" class="ghost"
+                    type="button">登录 / 注册</button></div>
+        </div>
+    </header>
+    <div class="hero">
+        <div class="hero-inner">
+            <div>
+                <div class="eyebrow">中央民族大学 · 学习与生活交流</div>
+                <h1>有问题，问问同学。</h1>
+                <p>学分、选课、奖助和校园生活，把有来源的经验留给下一位需要的人。</p>
+                <p class="hero-motto">有善始者实繁，能克终者盖寡</p>
+                <div class="hero-actions"><a class="primary-link" href="#ask">提出问题 <span>→</span></a><a
+                        class="secondary-link" href="#home">浏览大家在问什么</a></div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <img class="hero-doodle hero-tree" src="images/tree-doodle-transparent.png" alt="">
+                <div class="bubble b1">这门课怎么复习？</div>
+                <div class="bubble b2">图书馆怎么借书？</div>
+                <div class="bubble b3">来分享经验 🙌</div>
+                <div class="art-disc"></div>
+            </div>
+        </div>
+    </div>
+    <main class="layout">
+        <aside class="sidebar">
+            <div class="side-card">
+                <div class="side-title">问题分类</div>
+                <div id="categoryNav"></div>
+            </div>
+            <div class="side-note">校园信息会变化。办事流程、时间和地点，请以学校最新官方通知为准。</div>
+        </aside>
+        <div class="content">
+            <div id="notice" role="status"></div>
+            <section id="view"></section>
+        </div>
+    </main>
+    <a class="mobile-ask" href="#ask" aria-label="提出问题">＋</a>
+    <nav class="mobile-nav" aria-label="主要导航"><a href="#home">⌂<span>发现</span></a><a href="#ask">＋<span>提问</span></a><a
+            href="#saved">☆<span>收藏</span></a><a href="#mine">◯<span>我的</span></a></nav>
+    <div id="modal" class="modal" hidden>
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close"
+                data-close aria-label="关闭">×</button>
+            <h2 id="modalTitle">欢迎来到民大问答</h2>
+            <p class="muted" id="authHint">登录后可以提问、回答和收藏。</p>
+            <div class="switch" id="authSwitch"><button id="loginTab" class="active">登录</button><button
+                    id="registerTab">注册</button></div>
+            <form id="authForm"><label>用户名<input name="username" required minlength="3" maxlength="50"
+                        autocomplete="username"></label><label id="emailField" hidden>邮箱<input name="email" type="email"
+                        autocomplete="email"></label><label id="passwordField">密码<input name="password" type="password"
+                        required minlength="8" autocomplete="current-password"></label><button class="primary wide"
+                    type="submit">继续</button></form>
+        </div>
+    </div>
+    <div id="profileEditor" class="guide" hidden>
+        <div class="guide-card profile-editor-card">
+            <div class="guide-icon">✦</div>
+            <h2>编辑个人资料</h2>
+            <p>选择一个头像，再保存你的显示名称。</p>
+            <label class="profile-name-label">用户名<input id="profileNameInput" maxlength="50"></label>
+            <div class="avatar-picker" id="avatarPicker">
+                <button type="button" data-avatar="📚">📚</button>
+                <button type="button" data-avatar="📖">📖</button>
+                <button type="button" data-avatar="🌿">🌿</button>
+                <button type="button" data-avatar="🎓">🎓</button>
+                <button type="button" data-avatar="💬">💬</button>
+            </div>
+            <div class="guide-actions">
+                <button id="cancelProfile" class="action" type="button">取消</button>
+                <button id="saveProfile" class="primary solid" type="button">保存资料</button>
+            </div>
+        </div>
+    </div>
+    <div id="guide" class="guide" hidden>
+        <div class="guide-card">
+            <div class="guide-progress"><span id="guideStepLabel">第 1 / 5 步</span><span class="guide-progress-line"><i id="guideProgress"></i></span></div>
+            <div class="guide-icon" id="guideIcon">🌿</div>
+            <h2 id="guideTitle">欢迎来到民大问答</h2>
+            <p id="guideText">这里可以查找校园问题，也可以分享自己的经验。</p>
+            <div class="guide-demo" id="guideDemo"></div>
+            <div class="guide-actions">
+                <button id="skipGuide" class="action" type="button">先看看</button>
+                <button id="guidePrev" class="action" type="button">上一步</button>
+                <button id="guideNext" class="primary solid" type="button">下一步</button>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
+
