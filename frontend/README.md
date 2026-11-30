@@ -33,7 +33,7 @@
 | 场景 | 前端调用 |
 | --- | --- |
 | 登录 / 注册 | `POST /auth/login`、`POST /auth/register`（返回 `access_token` + `user`） |
-| 当前用户 | `GET /auth/me` |
+| 当前用户 / 更新资料 | `GET /auth/me`、`PATCH /auth/me`（`nickname`、`bio`、`avatar_url`） |
 | 分类 | `GET /categories`（下拉框用 `slug`，显示 `name`） |
 | 问题列表 | `GET /questions?q=&category=<slug>&sort=&page=&page_size=` |
 | 问题详情 | `GET /questions/{id}` |
@@ -43,7 +43,7 @@
 | 点赞 / 收藏 | `PUT` 或 `DELETE` `/questions/{id}/like`、`/favorite`、`/answers/{id}/like`、`/favorite` |
 | 已解决 / 采纳 | `POST` 或 `DELETE` `/questions/{id}/solve`、`/accept`（采纳要传 `{answer_id}`） |
 | 我的收藏 | `GET /me/favorites?target_type=question|answer|all&page=&page_size=` |
-| 我的提问 | `GET /users/{id}/questions?page=&page_size=&sort=` |
+| 我的提问 / 回答 | `GET /users/{id}/questions?page=&page_size=&sort=`、`GET /users/{id}/answers?page=&page_size=` |
 | 搜索 | `GET /search?q=&type=all|question|answer&page=&page_size=` |
 
 要点：
@@ -68,7 +68,7 @@
 
 * **连接后端**：启动时探测 `/api/v1/health`，成功则所有数据走真实接口。
 * **个人演示**：探测失败（没有后端、或页面不在 localhost）时自动启用，用
-  `localStorage['muc_qa_demo']` 模拟同一套接口，内置 120 条演示问题。数据只存在当前浏览器，
+  `localStorage['muc_qa_demo']` 模拟主要接口，内置演示问题和标注过的参考回答。数据只存在当前浏览器，
   换设备/清缓存会丢失，也不会影响后端数据库。
 
 ## 已知限制
@@ -76,6 +76,7 @@
 * 后端 `AnswerBrief` 只返回 `content_preview`（120 字摘要），详情页为了显示完整回答，
   会对当前页的每条回答额外请求一次 `GET /answers/{id}`（每页 10 条，最多 10 个请求）。
 * 编辑问题/回答使用浏览器 `prompt`，只改标题和正文，分类与标签暂不支持在页面上修改。
-* 回答级别的“收藏”后端支持，但页面暂未提供入口（问题收藏已支持）。
+* 问题和回答可以分别收藏。收藏列表中的“查看详细回答”会加载对应的回答页。
+* 回答来源字段和留言追问仅在个人演示模式可用。完整后端目前没有对应字段或接口。
 * 后端需要在 `MUC_QA_CORS_ORIGINS` / `MUC_QA_CORS_ORIGIN_REGEX` 中放行前端地址；
   默认配置已允许本机任意端口。
