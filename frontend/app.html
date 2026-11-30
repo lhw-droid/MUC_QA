@@ -59,9 +59,10 @@
                 data-close aria-label="关闭">×</button>
             <h2 id="modalTitle">欢迎来到民大问答</h2>
             <p class="muted" id="authHint">登录后可以提问、回答和收藏。</p>
+            <p id="authError" class="auth-error" role="alert" hidden></p>
             <div class="switch" id="authSwitch"><button id="loginTab" class="active">登录</button><button
                     id="registerTab">注册</button></div>
-            <form id="authForm"><label>用户名<input name="username" required minlength="3" maxlength="50"
+            <form id="authForm"><label>用户名<input name="username" required minlength="3" maxlength="20"
                         autocomplete="username"></label><label id="emailField" hidden>邮箱<input name="email" type="email"
                         autocomplete="email"></label><label id="passwordField">密码<input name="password" type="password"
                         required minlength="8" autocomplete="current-password"></label><button class="primary wide"
@@ -72,19 +73,24 @@
         <div class="guide-card profile-editor-card">
             <div class="guide-icon">✦</div>
             <h2>编辑个人资料</h2>
-            <p>选择一个头像，再保存你的显示名称。</p>
-            <label class="profile-name-label">用户名<input id="profileNameInput" maxlength="50"></label>
-            <div class="avatar-picker" id="avatarPicker">
-                <button type="button" data-avatar="📚">📚</button>
-                <button type="button" data-avatar="📖">📖</button>
-                <button type="button" data-avatar="🌿">🌿</button>
-                <button type="button" data-avatar="🎓">🎓</button>
-                <button type="button" data-avatar="💬">💬</button>
-            </div>
-            <div class="guide-actions">
-                <button id="cancelProfile" class="action" type="button">取消</button>
-                <button id="saveProfile" class="primary solid" type="button">保存资料</button>
-            </div>
+            <p>更新昵称、简介和头像。</p>
+            <form id="profileForm" class="form-stack">
+                <label class="profile-name-label">昵称<input id="profileNameInput" minlength="2" maxlength="30"></label>
+                <label>简介<textarea id="profileBioInput" maxlength="200"></textarea></label>
+                <label id="profileAvatarField">头像网址（可选）<input id="profileAvatarInput" type="url" maxlength="500" placeholder="https://"></label>
+                <div class="avatar-picker" id="avatarPicker">
+                    <button type="button" aria-pressed="false" data-avatar="📚">📚</button>
+                    <button type="button" aria-pressed="false" data-avatar="📖">📖</button>
+                    <button type="button" aria-pressed="false" data-avatar="🌿">🌿</button>
+                    <button type="button" aria-pressed="false" data-avatar="🎓">🎓</button>
+                    <button type="button" aria-pressed="false" data-avatar="💬">💬</button>
+                </div>
+                <p id="profileEditError" class="auth-error" role="alert" hidden></p>
+                <div class="guide-actions">
+                    <button id="cancelProfile" class="action" type="button">取消</button>
+                    <button id="saveProfile" class="primary solid" type="submit">保存资料</button>
+                </div>
+            </form>
         </div>
     </div>
     <div id="guide" class="guide" hidden>
@@ -105,4 +111,3 @@
 </body>
 
 </html>
-

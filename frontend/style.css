@@ -1349,3 +1349,20 @@ textarea:focus {
 .desktop-nav a::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:3px;border-radius:3px;background:#d8ad43;transform:scaleX(0);transition:transform .2s}
 .desktop-nav a:hover,.desktop-nav a.active{color:#9a7012;transform:translateY(-1px)}
 .desktop-nav a:hover::after,.desktop-nav a.active::after{transform:scaleX(1)}
+
+/* --- 与后端接口契约对齐后新增的样式 --- */
+[hidden]{display:none!important}
+.tag-list{margin-top:8px}
+.tag-chip{display:inline-block;margin:4px 6px 0 0;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--dark);font-size:12px;font-weight:600}
+.search-hint{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.answer-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+.answer-card .meta{margin-bottom:6px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 16px}
+.stat{background:var(--accent);border-radius:12px;padding:10px 16px;min-width:104px}
+.stat b{display:block;font-size:20px;line-height:1.3;color:var(--dark)}
+.stat span{font-size:12px;color:var(--muted)}
+.auth-error{color:#b42318;font-size:13px;margin:8px 0 0;min-height:18px}
+a.action{display:inline-block;text-decoration:none}
+.section-gap{margin-top:26px}
+
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
