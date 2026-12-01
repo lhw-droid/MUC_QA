@@ -26,6 +26,16 @@ py -m http.server 5500
 
 打开 http://127.0.0.1:5500 ，接口文档在 http://127.0.0.1:8000/docs 。默认的 SQLite 数据库位于 `backend/data/muc_qa.db`。
 
+## 局域网手机体验
+
+一台电脑运行前端、后端和数据库；手机与这台电脑连接同一个允许设备互访的网络。运行后端的电脑用 `ipconfig` 查询当前 Wi-Fi 的 IPv4 地址，以下称为“电脑IP”。
+
+1. 在 `backend` 文件夹将 `.env.example` 复制为 `.env`。在 `.env` 中把 `MUC_QA_HOST` 改为 `0.0.0.0`，并在原有 `MUC_QA_CORS_ORIGINS` 一行末尾追加 `,http://电脑IP:5500`。每台电脑填自己的 IP；不要上传 `.env`。
+2. 在 `backend` 文件夹运行 `.\.venv\Scripts\python.exe run.py`，保持终端开着。
+3. 另开终端，进入 `frontend` 文件夹，运行 `python -m http.server 5500 --bind 0.0.0.0`，也保持终端开着。
+4. 手机先访问 `http://电脑IP:8000/api/v1/health`，确认 `status` 为 `ok`、`database.ok` 为 `true`；再访问 `http://电脑IP:5500/app.html`。这里的 `/app.html` 是因为网页服务从 `frontend` 文件夹启动。如果用 Live Server 从项目根目录启动，路径则是 `/frontend/app.html`。
+5. 手机打不开时，依次检查 IP、网址路径和两个终端。只有确认请求被 Windows 防火墙拦截时，才在运行服务的电脑上放行 8000、5500 端口。测试请使用单独创建的账号和密码。
+
 ## 演示数据
 
 个人演示模式自带问题与参考回答。需要向完整后端写入测试示例时，请参见 [后端运行说明](backend/README.md)。根目录的 `backend/seed.py` 属于旧版简化后端。
