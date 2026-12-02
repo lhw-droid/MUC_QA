@@ -19,9 +19,9 @@
 | FEAT-003 | 改进 | “我的”页面分类高亮 | P3 | 待确认 | [查看](02-features.md#feat-003) |
 | FEAT-004 | 改进 | 气泡提醒改为悬浮提示 | P3 | 待确认 | [查看](02-features.md#feat-004) |
 | FEAT-005 | 改进 | 收藏页默认展示全部收藏 | P3 | 待确认 | [查看](02-features.md#feat-005) |
-| FEAT-006 | 改进 | 采纳回答置顶 | P2 | 开发中 | [查看](02-features.md#feat-006) |
-| FEAT-007 | 功能 | 公开站点共享数据库 / 多人共用 | P2 | 待确认 | [查看](02-features.md#feat-007) |
-| FEAT-010 | 功能 | Nginx / HTTPS / 服务端日志 | P3 | 待确认 | [查看](02-features.md#feat-010) |
+| FEAT-006 | 改进 | 采纳回答置顶 | P2 | 待确认 | [查看](02-features.md#feat-006) |
+| FEAT-007 | 功能 | 公开站点共享数据库 / 多人共用 | P2 | 待验证 | [查看](02-features.md#feat-007) |
+| FEAT-010 | 功能 | Nginx / HTTPS / 服务端日志 | P3 | 搁置 | [查看](02-features.md#feat-010) |
 | FEAT-011 | 功能 | 真实校园问答知识库 | P3 | 待确认 | [查看](02-features.md#feat-011) |
 | FEAT-012 | 改进 | 修改内容功能存在不足 | P2 | 待确认 | [查看](02-features.md#feat-012) |
 | REQ-006 | 功能 | 数据库管理与持久化 | P1 | 开发中 | [查看](04-baseline.md#req-006) |
@@ -31,11 +31,11 @@
 | REQ-011 | 非功能 | 发布后持久存在 | P1 | 开发中 | [查看](04-baseline.md#req-011) |
 | REQ-013 | 功能 | 移动端适配 | P2 | 开发中 | [查看](04-baseline.md#req-013) |
 | REQ-019 | 功能 | 重复内容只创建一条 | P2 | 待确认 | [查看](04-baseline.md#req-019) |
-| REQ-020 | 功能 | 学生身份验证 | P3 | 待确认 | [查看](04-baseline.md#req-020) |
-| REQ-021 | 功能 | 内容审核与举报 | P3 | 待确认 | [查看](04-baseline.md#req-021) |
-| REQ-023 | 功能 | 消息通知 | P3 | 待确认 | [查看](04-baseline.md#req-023) |
-| REQ-024 | 功能 | 高级搜索 | P3 | 待确认 | [查看](04-baseline.md#req-024) |
-| REQ-025 | 功能 | 管理员后台 | P3 | 开发中 | [查看](04-baseline.md#req-025) |
+| REQ-020 | 功能 | 学生身份验证 | P3 | 不修复 | [查看](04-baseline.md#req-020) |
+| REQ-021 | 功能 | 内容审核与举报 | P3 | 搁置 | [查看](04-baseline.md#req-021) |
+| REQ-023 | 功能 | 消息通知 | P3 | 搁置 | [查看](04-baseline.md#req-023) |
+| REQ-024 | 功能 | 高级搜索 | P3 | 搁置 | [查看](04-baseline.md#req-024) |
+| REQ-025 | 功能 | 管理员后台 | P3 | 搁置 | [查看](04-baseline.md#req-025) |
 
 ## 2. 已关闭（已完成 / 搁置 / 不修复）
 
