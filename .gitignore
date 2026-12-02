@@ -27,6 +27,7 @@ share/python-wheels/
 MANIFEST
 backend/.deps/
 backend/muc_qa.db
+backend/data/muc_qa.db
 backend/data/*.db-shm
 backend/data/*.db-wal
 

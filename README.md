@@ -6,10 +6,9 @@
 
 ## 运行
 
-需要 Python 3.11 或更新版本。在 PowerShell 中：
+需要 Python 3.11 或更新版本。在 backend 文件夹下打开 PowerShell ：
 
 ```powershell
-cd D:\MUC_QA_prototype\backend
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
