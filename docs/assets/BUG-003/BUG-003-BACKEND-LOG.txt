@@ -1,0 +1,224 @@
+INFO:     127.0.0.1:7860 - "GET /api/v1/questions/1/answers?page=2&page_size=10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1571 - "GET /api/v1/me/favorites?target_type=answer&page=1&page_size=10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2172 - "GET /api/v1/questions/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1571 - "GET /api/v1/answers/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2172 - "GET /api/v1/answers/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7860 - "GET /api/v1/me/favorites?target_type=answer&page=1&page_size=10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1571 - "GET /api/v1/questions/1/answers?page=1&page_size=10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2172 - "GET /api/v1/questions/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2172 - "GET /api/v1/answers/1 HTTP/1.1" 200 OK
+未处理的异常：bad parameter or other API misuse
+Traceback (most recent call last):
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\middleware\cors.py", line 91, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\middleware\cors.py", line 149, in simple_response
+    await self.app(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 2929, in app
+    await route.handle(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 1916, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 3015, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 1930, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 1916, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 3015, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 1945, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 1373, in handle
+    await effective_context.app(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 175, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 161, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 762, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 383, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+        _run_sync_endpoint, function=dependant.call, arguments=values
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Program Files\Python313\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Program Files\Python313\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Program Files\Python313\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\telemetry\_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\api\v1\answers.py", line 29, in read_answer
+    return answer_service.get_detail(session, answer_id, viewer)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\services\answer_service.py", line 62, in get_detail
+    return to_detail(session, get_row_or_404(session, answer_id), viewer)
+                              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\services\answer_service.py", line 26, in get_row_or_404
+    row = answers_repo.get_by_id(session, answer_id)
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\repositories\answers.py", line 65, in get_by_id
+    return session.query_one(f"{ANSWER_SELECT} WHERE a.id = ?", (answer_id,))
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\db\database.py", line 200, in query_one
+    row = self._execute(sql, params).fetchone()
+          ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\db\database.py", line 142, in _execute
+    return self._connection.execute(statement, tuple(params))
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.InterfaceError: bad parameter or other API misuse
+INFO:     127.0.0.1:14595 - "GET /api/v1/answers/4 HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "D:\Program Files\Python313\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 420, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Program Files\Python313\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\middleware\cors.py", line 91, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\middleware\cors.py", line 149, in simple_response
+    await self.app(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 2929, in app
+    await route.handle(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 1916, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 3015, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 1930, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 1916, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 3015, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 1945, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 1373, in handle
+    await effective_context.app(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 175, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 161, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 762, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\routing.py", line 383, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+        _run_sync_endpoint, function=dependant.call, arguments=values
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Program Files\Python313\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Program Files\Python313\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Program Files\Python313\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Program Files\Python313\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+  File "D:\Program Files\Python313\Lib\site-packages\fastapi\telemetry\_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\api\v1\answers.py", line 29, in read_answer
+    return answer_service.get_detail(session, answer_id, viewer)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\services\answer_service.py", line 62, in get_detail
+    return to_detail(session, get_row_or_404(session, answer_id), viewer)
+                              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\services\answer_service.py", line 26, in get_row_or_404
+    row = answers_repo.get_by_id(session, answer_id)
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\repositories\answers.py", line 65, in get_by_id
+    return session.query_one(f"{ANSWER_SELECT} WHERE a.id = ?", (answer_id,))
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\db\database.py", line 200, in query_one
+    row = self._execute(sql, params).fetchone()
+          ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "E:\works\大二\软件工程导论\大作业\GITHUB\MUC_QA\backend\app\db\database.py", line 142, in _execute
+    return self._connection.execute(statement, tuple(params))
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.InterfaceError: bad parameter or other API misuse
+INFO:     127.0.0.1:1571 - "GET /api/v1/answers/2 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:11846 - "GET /api/v1/answers/5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7860 - "GET /api/v1/answers/3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:2172 - "GET /api/v1/answers/7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:8284 - "GET /api/v1/answers/6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:11846 - "GET /api/v1/answers/8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:1571 - "GET /api/v1/answers/9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:14070 - "GET /api/v1/answers/10 HTTP/1.1" 200 OK
