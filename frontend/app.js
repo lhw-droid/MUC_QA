@@ -17,7 +17,10 @@
  * 注意：问题/回答列表接口返回摘要（content_preview），详情页需要逐条请求
  * /answers/{id} 才能拿到完整正文与点赞状态。
  */
-const API = window.MUC_QA_API || localStorage.getItem('muc_qa_api') || 'http://127.0.0.1:8000/api/v1';
+const API = window.MUC_QA_API
+  || (location.port === '5500'
+    ? `http://${location.hostname}:8000/api/v1`
+    : localStorage.getItem('muc_qa_api') || 'http://127.0.0.1:8000/api/v1');
 const PAGE_SIZE = 10;
 const ANSWER_PAGE_SIZE = 10;
 
@@ -1973,7 +1976,7 @@ $('#authForm').onsubmit = (event) => {
 window.addEventListener('hashchange', render);
 
 (async () => {
-  const useHealthCheck = ['localhost', '127.0.0.1'].includes(location.hostname) || location.protocol === 'file:';
+  const useHealthCheck = ['localhost', '127.0.0.1'].includes(location.hostname) || location.protocol === 'file:' || location.port === '5500';
   let incompatibleBackend = false;
   if (useHealthCheck) {
     try {
