@@ -175,9 +175,7 @@ def seed_demo_data(database: BaseDatabase) -> Dict[str, Any]:
                 )
                 answer_count += 1
                 if answer_item["accepted"]:
-                    answers_repo.set_accepted(session, answer_id, True)
-                    questions_repo.set_accepted_answer(session, question_id, answer_id)
-                    questions_repo.set_solved(session, question_id, True)
+                    answers_repo.accept(session, question_id, answer_id)
 
         # 一些互动数据，方便前端看到非零计数
         first_question = session.query_one(
