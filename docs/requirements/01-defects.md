@@ -104,6 +104,11 @@
   - [ ] 后端日志不再出现 `sqlite3.InterfaceError`
 - 关联：`frontend/app.js` 的 `renderQuestion`、`backend/app/services/answer_service.py`、`backend/app/repositories/answers.py`、`backend/app/db/database.py`
 
+- 复核记录（2026-12-03）：
+  - 本机使用样例数据库，在有 12 条回答的问题中，第 2 页与第 1 页来回切换 10 次，页面未复现报错。
+  - 本机 Python 3.14.7 环境运行 `python -m unittest tests.test_core_api -q`，64 项核心测试通过；该测试不能代替浏览器翻页验收。
+  - 原报告发生在 Python 3.13 环境，记录了 404、500 和 `sqlite3.InterfaceError`；原因尚未确认，仍需在原环境用最新代码复测。
+  - 状态保持“待确认”，暂不勾选尚未验证的验收项。
 ---
 
 <a id="bug-004" name="bug-004"></a>

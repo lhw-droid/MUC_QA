@@ -538,7 +538,7 @@ function answerExtras(answer) {
   const comments = (answer.comments || []).map((comment) =>
     `<div class="answer-comment"><b>${esc(comment.author)}</b><span>${esc(comment.body)}</span></div>`).join('');
   return `${metadata}<div class="answer-comments">
-    <div class="comments-title">同学留言</div>${comments}
+    <div class="comments-title">同学留言 · 仅演示，保存在当前浏览器</div>${comments}
     <button class="action" type="button" data-act="comment-a" data-id="${answer.id}">留言 / 追问</button>
     <form class="followup-box" data-followup="${answer.id}" hidden>
       <label class="followup-label">追问这条回答<textarea name="content" class="followup-input" maxlength="1000" required></textarea></label>
@@ -688,7 +688,7 @@ async function renderQuestion(id, targetAnswerId = null) {
       ${answerList.total ? answerPager(answerList) : ''}
       <form id="replyForm" class="form-stack">
         <textarea class="reply-box" name="content" required minlength="2" maxlength="5000" placeholder="分享你的经验或建议…"></textarea>
-        ${state.mode === 'demo' ? `<div class="source-fields">
+          ${state.mode === 'demo' ? `<p class="muted">以下来源信息仅用于个人演示，保存在当前浏览器。</p><div class="source-fields">
           <label>来源名称（可选）<input name="source_name" maxlength="120"></label>
           <label>来源链接（可选）<input name="source_url" type="url" maxlength="500"></label>
           <label>适用范围（可选）<input name="applicable_scope" maxlength="120"></label>
