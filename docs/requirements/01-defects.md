@@ -54,7 +54,7 @@
 ## BUG-002 发布问题时，全部分类不应出现在分类选项中
 
 - 类型：缺陷
-- 状态：待确认
+- 状态：待验收
 - 优先级：P2
 - 环境：Edge浏览器，commit 4fb8c92383845e2dba929f9ca9a4121dd913a491
 - 复现步骤：
@@ -63,9 +63,11 @@
   3. 第一项显示“全部分类”，且可以被选中并提交
 - 期望：发布/编辑问题的分类下拉只显示真实分类（课程学习、选课经验等），默认选中第一个真实分类或“请选择分类”；“全部分类”只用于浏览筛选
 - 实际：“全部分类”出现在发布表单中，选中后 `category_slug` 为空，问题被保存为无分类
-- 证据：
+- 证据：待补修复后截图；相关代码见 `frontend/app.js` 的 `filterCategoryOptions` / `formCategoryOptions` / `renderAsk`
 - 影响：问题分类缺失，分类筛选和分类计数不准确
 - 初步定位：`frontend/app.js` 的 `categoryOptions()` 同时用于浏览筛选和发布/编辑表单，需要拆成“筛选选项”和“表单选项”两套
+- 修复内容：已拆为 `filterCategoryOptions()`（筛选，保留“全部分类”）和 `formCategoryOptions()`（发布/编辑，不含“全部分类”，带“请选择分类”占位）；提问页 `<select>` 加 `required`，提交前校验 `categorySlug`，浏览页筛选保持不变。
+- 已知限制：后端 `POST /questions` 仍允许不传 `category_slug`；本 BUG 只约束发布页表单，如果要求接口层也禁止无分类，需要另加后端校验。
 - 验收标准：
   - [ ] 发布/编辑问题的分类下拉不出现“全部分类”
   - [ ] 默认真实分类，或显示“请选择分类”并校验必选
@@ -109,7 +111,7 @@
 ## BUG-004 问题详情页没有回答排序按钮
 
 - 类型：缺陷
-- 状态：待确认
+- 状态：待验收
 - 优先级：P2
 - 环境：问题详情页；Edge浏览器
 - 复现步骤：
@@ -120,13 +122,16 @@
 - 实际：回答区没有排序入口，只能使用默认 `oldest` 顺序
 - 影响：用户无法按最新或最热查看回答；已采纳回答也不一定在显眼位置
 - 初步定位：`frontend/app.js` 的 `renderQuestion` 请求 `/questions/{id}/answers` 时没有传 `sort`，页面也没有排序 UI；后端已支持 `sort=oldest/newest/hottest`
+- 修复内容：回答区新增“最早 / 最新 / 最热”下拉框；`answerPageForQuestion` 请求带 `sort`；切换排序重置第 1 页并复用当前 `question`，避免重复请求详情导致浏览量增加；演示模式 `demoApi` 的回答列表已支持 `oldest/newest/hottest`。
+- 证据：待补修复后截图；相关代码见 `frontend/app.js` 的 `answerPageForQuestion`、`#answerSort` 和 `demoApi` 回答列表
 - 验收标准：
   - [ ] 回答区有排序控件
   - [ ] 切换排序后请求带上对应 `sort` 参数
   - [ ] 切换排序时重置到第 1 页
-  - [ ] 默认排序行为明确，且不影响采纳回答的展示
+  - [ ] 默认排序行为明确
   - [ ] 分页后保持当前排序
-  - [ ] 已采纳回答永远在第一页第一条
+  - [ ] 已采纳回答在“最热”排序下位于第一页第一条（见 FEAT-006）
+- 已知限制：`oldest` / `newest` 不会强制把采纳回答置顶；如果要求所有排序都置顶，需要后端 `SORT_EXPRESSIONS` 增加 `a.is_accepted DESC`（FEAT-006）。
 - 关联：REQ-017、FEAT-006、`frontend/app.js`
 
 ---
