@@ -224,7 +224,7 @@ function requireLogin(next) {
   return false;
 }
 
-/* --------------------------------------------------------------- HTTP 层 */
+/* HTTP 层--------------------------------------------------------------- */
 
 function errorMessage(status, data) {
   const body = data && data.error ? data.error : null;
@@ -280,13 +280,22 @@ async function loadCategories() {
   }
 }
 
-/* --------------------------------------------------------------- 渲染工具 */
+/* 渲染工具--------------------------------------------------------------- */
 
-function categoryOptions(selected) {
+function filterCategoryOptions(selected) {
   const options = state.categories
     .map((category) => `<option value="${esc(category.slug)}" ${category.slug === selected ? 'selected' : ''}>${esc(category.name)}</option>`)
     .join('');
   return `<option value="" ${selected ? '' : 'selected'}>全部分类</option>${options}`;
+}
+
+function formCategoryOptions(selected) {
+  const hasSelected = state.categories.some((category) => category.slug === selected);
+  const placeholder = `<option value="" disabled ${hasSelected ? '' : 'selected'}>请选择分类</option>`;
+  const options = state.categories
+    .map((category) => `<option value="${esc(category.slug)}" ${hasSelected && category.slug === selected ? 'selected' : ''}>${esc(category.name)}</option>`)
+    .join('');
+  return placeholder + options;
 }
 
 function sortOptions(selected) {
@@ -399,7 +408,7 @@ async function renderHome() {
     ? `<select id="searchType">${searchTypeOptions()}</select>
        <button class="primary solid" id="searchButton">搜索</button>
        <button class="action" id="clearSearch">清除关键词</button>`
-    : `<select id="categorySelect">${categoryOptions(state.category)}</select>
+    : `<select id="categorySelect">${filterCategoryOptions(state.category)}</select>
        <select id="sort">${sortOptions(state.sort)}</select>
        <button class="primary solid" id="searchButton">搜索</button>`;
 
@@ -518,7 +527,7 @@ function searchPager(questionsPage, answersPage) {
   </div>`;
 }
 
-/* --------------------------------------------------------------- 问题详情 */
+/* 问题详情--------------------------------------------------------------- */
 
 function answerExtras(answer) {
   if (state.mode !== 'demo') return '';
@@ -812,7 +821,7 @@ function answerPager(page) {
   </div>`;
 }
 
-/* --------------------------------------------------------------- 提问 */
+/* 提问--------------------------------------------------------------- */
 
 async function renderAsk() {
   if (!requireLogin(() => { location.hash = '#ask'; render(); })) return;
@@ -822,7 +831,7 @@ async function renderAsk() {
     <p class="muted">描述清楚背景，更容易得到有帮助的回答。</p>
     <form id="askForm" class="form-stack">
       <label>问题标题<input name="title" required minlength="4" maxlength="100" placeholder="用一句话概括你的问题"></label>
-      <label>选择分类<select name="category_slug">${categoryOptions(state.category)}</select></label>
+      <label>选择分类<select name="category_slug" required>${formCategoryOptions(state.category)}</select></label>
       <label>详细描述<textarea name="content" required minlength="5" maxlength="5000" placeholder="你已经尝试了什么？希望得到哪方面的帮助？"></textarea></label>
       <label>标签（可选）<input name="tags" placeholder="用逗号分隔，最多 5 个"></label>
       <button class="primary solid" type="submit">发布问题</button>
@@ -833,10 +842,12 @@ async function renderAsk() {
     event.preventDefault();
     const form = new FormData(event.target);
     safe(async () => {
+      const categorySlug = String(form.get('category_slug') || '').trim();
+      if (!categorySlug) throw new Error('请选择问题分类');
       const question = await api('/questions', 'POST', {
         title: String(form.get('title') || '').trim(),
         content: String(form.get('content') || '').trim(),
-        category_slug: String(form.get('category_slug') || '') || undefined,
+        category_slug: categorySlug,
         tags: parseTags(form.get('tags')),
       });
       state.category = '';
