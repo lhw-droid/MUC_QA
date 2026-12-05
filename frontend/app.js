@@ -126,6 +126,7 @@ const state = {
   sort: 'newest',
   searchType: 'all',
   answerPage: 1,
+  answerSort: 'oldest',
   currentQuestion: null,
   favoriteType: 'question',
   favoritePage: 1,
@@ -369,7 +370,7 @@ function answerResultCard(answer) {
   </article>`;
 }
 
-/* --------------------------------------------------------------- 首页/搜索 */
+/* 首页/搜索--------------------------------------------------------------- */
 
 function renderCategoryNav() {
   const nav = $('#categoryNav');
@@ -616,10 +617,15 @@ async function getSavedAnswerIds() {
 }
 
 async function answerPageForQuestion(id, page) {
-  return api(`/questions/${id}/answers?page=${page}&page_size=${ANSWER_PAGE_SIZE}`);
+  const params = new URLSearchParams({
+    page: String(page),
+    page_size: String(ANSWER_PAGE_SIZE),
+    sort: state.answerSort,
+  });
+  return api(`/questions/${id}/answers?${params.toString()}`);
 }
 
-async function renderQuestion(id, targetAnswerId = null) {
+async function renderQuestion(id, targetAnswerId = null, options = {}) {
   if (!Number.isInteger(id) || id < 1) throw new Error('问题编号不正确');
   if (state.currentQuestion !== id) {
     state.currentQuestion = id;
@@ -627,8 +633,11 @@ async function renderQuestion(id, targetAnswerId = null) {
   }
 
   const routeAtStart = location.hash;
+  const questionPromise = options.question
+    ? Promise.resolve(options.question)
+    : api('/questions/' + id);
   const [question, initialPage, savedAnswers] = await Promise.all([
-    api('/questions/' + id),
+    questionPromise,
     answerPageForQuestion(id, targetAnswerId ? 1 : state.answerPage),
     getSavedAnswerIds(),
   ]);
@@ -689,7 +698,16 @@ async function renderQuestion(id, targetAnswerId = null) {
     </article>
 
     <div class="panel" style="margin-top:16px">
-      <h3>${answerList.total || 0} 个回答</h3>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h3>${answerList.total || 0} 个回答</h3>
+        <label class="muted">排序
+          <select id="answerSort">
+            <option value="oldest" ${state.answerSort === 'oldest' ? 'selected' : ''}>最早</option>
+            <option value="newest" ${state.answerSort === 'newest' ? 'selected' : ''}>最新</option>
+            <option value="hottest" ${state.answerSort === 'hottest' ? 'selected' : ''}>最热</option>
+          </select>
+        </label>
+      </div>
       <p class="muted">同学经验仅供参考。涉及学分、奖学金、毕业和办事流程时，请核对学校最新官方通知。</p>
       ${answers.length
         ? answers.map((answer) => answerHtml(answer, question, canManageQuestion, isAdmin, me, savedAnswers)).join('')
@@ -706,6 +724,12 @@ async function renderQuestion(id, targetAnswerId = null) {
         <div class="actions"><button class="primary solid" type="submit">提交回答</button></div>
       </form>
     </div>`;
+
+  $('#answerSort').onchange = (event) => {
+    state.answerSort = event.target.value;
+    state.answerPage = 1;
+    renderQuestion(id, null, { question });
+  };
 
   $$('[data-act]', $('#view')).forEach((button) => {
     button.onclick = () => {
@@ -765,7 +789,7 @@ async function renderQuestion(id, targetAnswerId = null) {
     if (button.disabled) return;
     button.onclick = () => {
       state.answerPage = Number(button.dataset.page);
-      renderQuestion(id);
+      renderQuestion(id, null, { question });
     };
   });
 
@@ -865,7 +889,7 @@ function parseTags(raw) {
     .slice(0, 5);
 }
 
-/* --------------------------------------------------------------- 我的收藏 */
+/* 我的收藏--------------------------------------------------------------- */
 
 function favoriteCard(item) {
   const questionLink = `#question/${item.question_id || item.target_id}`;
@@ -924,7 +948,7 @@ async function renderSaved() {
   });
 }
 
-/* --------------------------------------------------------------- 我的主页 */
+/* 我的主页--------------------------------------------------------------- */
 
 async function renderMine() {
   if (!requireLogin(() => { location.hash = '#mine'; render(); })) return;
@@ -1036,7 +1060,7 @@ function openProfileEditor(me) {
   $('#profileNameInput').focus();
 }
 
-/* --------------------------------------------------------------- 登录/注册 */
+/* 登录/注册--------------------------------------------------------------- */
 
 function setAuthKind(kind) {
   authKind = kind;
@@ -1085,7 +1109,7 @@ function logout() {
   render();
 }
 
-/* --------------------------------------------------------------- 路由 */
+/* 路由---------------------------------------------------------------  */
 
 function setActive(route) {
   $$('.desktop-nav a,.mobile-nav a').forEach((link) => {
@@ -1655,9 +1679,23 @@ function demoApi(path, method = 'GET', body) {
   if (match) {
     const question = demoQuestion(store, match[1]);
     if (method === 'GET') {
+      const sort = (params.get('sort') || 'oldest').toLowerCase();
+      if (!['oldest', 'newest', 'hottest'].includes(sort)) {
+        throw new Error('不支持的排序方式');
+      }
+      const likeCount = (answerId) => store.answer_likes.filter((like) => like.answer_id === answerId).length;
       const items = store.answers
         .filter((answer) => answer.question_id === question.id)
-        .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id);
+        .sort((a, b) => {
+          if (sort === 'newest') return b.created_at.localeCompare(a.created_at) || b.id - a.id;
+          if (sort === 'hottest') {
+            return (Number(b.is_accepted) - Number(a.is_accepted))
+              || (likeCount(b.id) - likeCount(a.id))
+              || a.created_at.localeCompare(b.created_at)
+              || a.id - b.id;
+          }
+          return a.created_at.localeCompare(b.created_at) || a.id - b.id;
+        });
       const pageData = demoPage(items.map((answer) => demoAnswerBrief(store, answer)), page, size);
       return {
         question_id: question.id,
@@ -1950,7 +1988,7 @@ function showGuideIfNeeded() {
     if (!localStorage.getItem('muc_qa_seen_guide')) guide.hidden = false;
 }
 
-/* --------------------------------------------------------------- 启动 */
+/* 启动---------------------------------------------------------------  */
 
 $('#authButton').onclick = () => {
   if (currentUser()) logout();
