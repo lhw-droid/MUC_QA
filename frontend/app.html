@@ -1,16 +1,113 @@
 <!doctype html>
 <html lang="zh-CN">
+
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#174e62">
-<title>民大问答 · MUC_QA</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#174e62">
+    <title>民大问答 · MUC_QA</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar"><div class="top-inner"><a class="brand" href="#home" aria-label="民大问答首页"><span class="brand-icon">问</span><span>民大问答<small>MUC_QA</small></span></a><nav class="desktop-nav"><a href="#home">发现</a><a href="#ask">提问</a><a href="#saved">收藏</a><a href="#mine">我的</a></nav><div class="top-actions"><span id="mode" class="mode"></span><button id="authButton" class="ghost" type="button">登录 / 注册</button></div></div></header>
-<div class="hero"><div class="hero-inner"><div><div class="eyebrow">中央民族大学 · 学习与生活交流</div><h1>有问题，问问同学。</h1><p>学分、选课、奖助和校园生活，把有来源的经验留给下一位需要的人。</p><div class="hero-actions"><a class="primary-link" href="#ask">提出问题 <span>→</span></a><a class="secondary-link" href="#home">浏览大家在问什么</a></div></div><div class="hero-art" aria-hidden="true"><div class="bubble b1">这门课怎么复习？</div><div class="bubble b2">图书馆怎么借书？</div><div class="bubble b3">来分享经验 🙌</div><div class="art-disc"></div></div></div></div>
-<main class="layout"><aside class="sidebar"><div class="side-card"><div class="side-title">问题分类</div><div id="categoryNav"></div></div><div class="side-note">校园信息会变化。办事流程、时间和地点，请以学校最新官方通知为准。</div></aside><div class="content"><div id="notice" role="status"></div><section id="view"></section></div></main>
-<nav class="mobile-nav" aria-label="主要导航"><a href="#home">⌂<span>发现</span></a><a href="#ask">＋<span>提问</span></a><a href="#saved">☆<span>收藏</span></a><a href="#mine">◯<span>我的</span></a></nav>
-<div id="modal" class="modal" hidden><div class="modal-backdrop" data-close></div><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" data-close aria-label="关闭">×</button><h2 id="modalTitle">欢迎来到民大问答</h2><p class="muted" id="authHint">登录后可以提问、回答和收藏。</p><div class="switch" id="authSwitch"><button id="loginTab" class="active">登录</button><button id="registerTab">注册</button></div><form id="authForm"><label>用户名<input name="username" required minlength="3" maxlength="50" autocomplete="username"></label><label id="emailField" hidden>邮箱<input name="email" type="email" autocomplete="email"></label><label id="passwordField">密码<input name="password" type="password" required minlength="8" autocomplete="current-password"></label><button class="primary wide" type="submit">继续</button></form></div></div>
-<script src="app.js"></script>
-</body></html>
+    <header class="topbar">
+        <div class="top-inner"><a class="brand" href="#home" aria-label="民大问答首页"><span
+                    class="brand-icon">问</span><span>民大问答<small>MUC_QA</small></span></a>
+            <nav class="desktop-nav"><a href="#home">发现</a><a href="#ask">提问</a><a href="#saved">收藏</a><a
+                    href="#mine">我的</a></nav>
+            <div class="top-actions"><span id="mode" class="mode"></span><button id="authButton" class="ghost"
+                    type="button">登录 / 注册</button></div>
+        </div>
+    </header>
+    <div class="hero">
+        <div class="hero-inner">
+            <div>
+                <div class="eyebrow">中央民族大学 · 学习与生活交流</div>
+                <h1>有问题，问问同学。</h1>
+                <p>学分、选课、奖助和校园生活，把有来源的经验留给下一位需要的人。</p>
+                <p class="hero-motto">有善始者实繁，能克终者盖寡</p>
+                <div class="hero-actions"><a class="primary-link" href="#ask">提出问题 <span>→</span></a><a
+                        class="secondary-link" href="#home">浏览大家在问什么</a></div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <img class="hero-doodle hero-tree" src="images/tree-doodle-transparent.png" alt="">
+                <div class="bubble b1">这门课怎么复习？</div>
+                <div class="bubble b2">图书馆怎么借书？</div>
+                <div class="bubble b3">来分享经验 🙌</div>
+                <div class="art-disc"></div>
+            </div>
+        </div>
+    </div>
+    <main class="layout">
+        <aside class="sidebar">
+            <div class="side-card">
+                <div class="side-title">问题分类</div>
+                <div id="categoryNav"></div>
+            </div>
+            <div class="side-note">校园信息会变化。办事流程、时间和地点，请以学校最新官方通知为准。</div>
+        </aside>
+        <div class="content">
+            <div id="notice" role="status"></div>
+            <section id="view"></section>
+        </div>
+    </main>
+    <a class="mobile-ask" href="#ask" aria-label="提出问题">＋</a>
+    <nav class="mobile-nav" aria-label="主要导航"><a href="#home">⌂<span>发现</span></a><a href="#ask">＋<span>提问</span></a><a
+            href="#saved">☆<span>收藏</span></a><a href="#mine">◯<span>我的</span></a></nav>
+    <div id="modal" class="modal" hidden>
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close"
+                data-close aria-label="关闭">×</button>
+            <h2 id="modalTitle">欢迎来到民大问答</h2>
+            <p class="muted" id="authHint">登录后可以提问、回答和收藏。</p>
+            <p id="authError" class="auth-error" role="alert" hidden></p>
+            <div class="switch" id="authSwitch"><button id="loginTab" class="active">登录</button><button
+                    id="registerTab">注册</button></div>
+            <form id="authForm"><label>用户名<input name="username" required minlength="3" maxlength="20"
+                        autocomplete="username"></label><label id="emailField" hidden>邮箱<input name="email" type="email"
+                        autocomplete="email"></label><label id="passwordField">密码<input name="password" type="password"
+                        required minlength="8" autocomplete="current-password"></label><button class="primary wide"
+                    type="submit">继续</button></form>
+        </div>
+    </div>
+    <div id="profileEditor" class="guide" hidden>
+        <div class="guide-card profile-editor-card">
+            <div class="guide-icon">✦</div>
+            <h2>编辑个人资料</h2>
+            <p>更新昵称、简介和头像。</p>
+            <form id="profileForm" class="form-stack">
+                <label class="profile-name-label">昵称<input id="profileNameInput" minlength="2" maxlength="30"></label>
+                <label>简介<textarea id="profileBioInput" maxlength="200"></textarea></label>
+                <label id="profileAvatarField">头像网址（可选）<input id="profileAvatarInput" type="url" maxlength="500" placeholder="https://"></label>
+                <div class="avatar-picker" id="avatarPicker">
+                    <button type="button" aria-pressed="false" data-avatar="📚">📚</button>
+                    <button type="button" aria-pressed="false" data-avatar="📖">📖</button>
+                    <button type="button" aria-pressed="false" data-avatar="🌿">🌿</button>
+                    <button type="button" aria-pressed="false" data-avatar="🎓">🎓</button>
+                    <button type="button" aria-pressed="false" data-avatar="💬">💬</button>
+                </div>
+                <p id="profileEditError" class="auth-error" role="alert" hidden></p>
+                <div class="guide-actions">
+                    <button id="cancelProfile" class="action" type="button">取消</button>
+                    <button id="saveProfile" class="primary solid" type="submit">保存资料</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="guide" class="guide" hidden>
+        <div class="guide-card">
+            <div class="guide-progress"><span id="guideStepLabel">第 1 / 5 步</span><span class="guide-progress-line"><i id="guideProgress"></i></span></div>
+            <div class="guide-icon" id="guideIcon">🌿</div>
+            <h2 id="guideTitle">欢迎来到民大问答</h2>
+            <p id="guideText">这里可以查找校园问题，也可以分享自己的经验。</p>
+            <div class="guide-demo" id="guideDemo"></div>
+            <div class="guide-actions">
+                <button id="skipGuide" class="action" type="button">先看看</button>
+                <button id="guidePrev" class="action" type="button">上一步</button>
+                <button id="guideNext" class="primary solid" type="button">下一步</button>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>

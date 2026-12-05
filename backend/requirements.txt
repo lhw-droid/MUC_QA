@@ -1,8 +1,7 @@
-# MUC_QA 后端运行依赖
-#
-# 说明：本后端只依赖下面 3 个第三方包，数据库（SQLite）、密码哈希（scrypt）、
-#      令牌签名（HMAC-SHA256）、.env 读取等全部使用 Python 标准库实现，
-#      因此不需要额外安装 ORM、加密库或 dotenv。
-fastapi>=0.115
-uvicorn>=0.30
-pydantic>=2.7
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+sqlalchemy>=2,<3
+PyJWT>=2.8,<3
+pytest>=8,<9
+httpx>=0.27,<1
+python-dotenv>=1,<2

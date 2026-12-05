@@ -1,0 +1,32 @@
+app.js:242  GET http://127.0.0.1:8000/api/v1/answers/8 404 (Not Found)
+request @ app.js:242
+api @ app.js:266
+(anonymous) @ app.js:636
+renderQuestion @ app.js:636
+await in renderQuestion
+(anonymous) @ app.js:747
+await in (anonymous)
+safe @ app.js:205
+button.onclick @ app.js:702
+app.js:242  GET http://127.0.0.1:8000/api/v1/answers/3 404 (Not Found)
+request @ app.js:242
+api @ app.js:266
+(anonymous) @ app.js:636
+renderQuestion @ app.js:636
+await in renderQuestion
+button.onclick @ app.js:756
+:5500/app.html#question/1:1 Access to fetch at 'http://127.0.0.1:8000/api/v1/answers/4' from origin 'http://127.0.0.1:5500' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+app.js:242  GET http://127.0.0.1:8000/api/v1/answers/4 net::ERR_FAILED 500 (Internal Server Error)
+request @ app.js:242
+api @ app.js:266
+(anonymous) @ app.js:636
+renderQuestion @ app.js:636
+await in renderQuestion
+button.onclick @ app.js:756
+app.js:242  GET http://127.0.0.1:8000/api/v1/answers/2 404 (Not Found)
+request @ app.js:242
+api @ app.js:266
+(anonymous) @ app.js:636
+renderQuestion @ app.js:636
+await in renderQuestion
+button.onclick @ app.js:756
