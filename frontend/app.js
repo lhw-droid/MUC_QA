@@ -372,26 +372,6 @@ function answerResultCard(answer) {
 
 /* 首页/搜索--------------------------------------------------------------- */
 
-function renderCategoryNav() {
-  const nav = $('#categoryNav');
-  if (!nav) return;
-  const items = [{ slug: '', name: '全部' }, ...state.categories];
-  nav.innerHTML = items.map((category) => {
-    const slug = category.slug || '';
-    return `<a class="category-link ${slug === state.category ? 'active' : ''}" href="#home" data-cat="${esc(slug)}"><span>${esc(category.name || '全部')}</span><span>›</span></a>`;
-  }).join('');
-  $$('[data-cat]', nav).forEach((link) => {
-    link.onclick = (event) => {
-      event.preventDefault();
-      state.category = link.dataset.cat;
-      state.q = '';
-      state.page = 1;
-      if (location.hash === '#home' || location.hash === '') renderHome();
-      else location.hash = '#home';
-    };
-  });
-}
-
 function applyHomeFilters() {
   state.q = String($('#search').value || '').trim();
   if ($('#categorySelect')) state.category = $('#categorySelect').value;
@@ -403,7 +383,6 @@ function applyHomeFilters() {
 
 async function renderHome() {
   await loadCategories();
-  renderCategoryNav();
   const searching = Boolean(state.q.trim());
   const controls = searching
     ? `<select id="searchType">${searchTypeOptions()}</select>
@@ -2063,7 +2042,6 @@ window.addEventListener('hashchange', render);
   }
 
   await loadCategories();
-  renderCategoryNav();
   renderHeader();
   if (!location.hash.startsWith('#question/')) showGuideIfNeeded();
   render();

@@ -272,18 +272,8 @@ h3 {
     max-width: 1180px;
     margin: 30px auto;
     padding: 0 24px;
-    display: grid;
-    grid-template-columns: 224px minmax(0, 1fr);
-    gap: 28px
 }
 
-.sidebar {
-    position: sticky;
-    top: 100px;
-    align-self: start
-}
-
-.side-card,
 .panel,
 .question-card,
 .detail-card,
@@ -294,55 +284,9 @@ h3 {
     border-radius: 15px
 }
 
-.side-card {
-    padding: 20px 13px
-}
-
-.side-title {
-    font-size: 13px;
-    font-weight: 800;
-    color: #88979b;
-    margin: 0 11px 8px
-}
-
-.category-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 9px 11px;
-    border-radius: 9px;
-    color: #526a70;
-    font-weight: 600
-}
-
-.category-link:hover,
-.category-link.active {
-    background: var(--accent);
-    color: var(--dark)
-}
-
-.category-label {
-    display: flex;
-    align-items: center;
-    gap: 8px
-}
-
-.category-icon {
-    width: 22px;
-    text-align: center;
-    font-size: 16px;
-    line-height: 1
-}
-
 .question-status {
     color: var(--teal);
     font-weight: 700
-}
-
-.side-note {
-    padding: 19px 12px;
-    color: #859498;
-    font-size: 12px
 }
 
 .content {
@@ -705,8 +649,7 @@ textarea:focus {
         padding: 0 16px
     }
 
-    .desktop-nav,
-    .sidebar {
+    .desktop-nav{
         display: none
     }
     .hero-art{display:none}
@@ -1239,14 +1182,15 @@ textarea:focus {
   background: var(--accent);
   transform: translateY(-2px);
 }
+
 .panel,
 .question-card,
 .detail-card,
-.reply-card,
-.side-card {
+.reply-card{
     background: rgba(255, 255, 255, .92);
     backdrop-filter: blur(5px);
 }
+
 .guide {
     position: fixed;
     inset: 0;
@@ -1338,9 +1282,8 @@ textarea:focus {
 /* 重点文字层级：更清晰、但保持柔和古风 */
 .hero-motto{color:#b88718!important;font-weight:700;letter-spacing:.12em;text-shadow:0 1px 0 rgba(255,255,255,.7)}
 .section-head h2,.section-head h3,.panel>h2,.panel>h3{font-size:1.35rem;color:#294b52;font-weight:700}
-.category-label{font-size:1.02rem;color:#294b52;font-weight:650}.category-link.active .category-label{color:#a47712;font-weight:750}
 .mobile-nav a span,.desktop-nav a{font-weight:650;color:#36545a}.question-title{font-weight:700;color:#294b52}
-@media (max-width:600px){.hero-motto{font-size:1rem;letter-spacing:.08em}.section-head h2,.section-head h3,.panel>h2,.panel>h3{font-size:1.18rem}.category-label{font-size:1rem}.mobile-nav a span{font-size:.82rem}.question-title{font-size:1.03rem}}
+@media (max-width:600px){.hero-motto{font-size:1rem;letter-spacing:.08em}.section-head h2,.section-head h3,.panel>h2,.panel>h3{font-size:1.18rem}.mobile-nav a span{font-size:.82rem}.question-title{font-size:1.03rem}}
 /* 顶部主导航：电脑版更醒目，仍保持简洁 */
 .hero-motto{color:#e8d6a8!important;font-weight:400;letter-spacing:.16em;text-shadow:0 2px 12px rgba(0,0,0,.16)}
 .desktop-nav{gap:34px;font-weight:700}
