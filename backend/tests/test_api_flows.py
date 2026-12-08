@@ -130,7 +130,7 @@ class QuestionCrudFlowTests(ApiTestCaseBase):
         self.assertEqual(question["likes_count"], 0)
         self.assertFalse(question["is_solved"])
         self.assertIsNone(question["accepted_answer_id"])
-        self.assertIsNone(question["is_liked"], False, "新建问题时，作者尚未点赞")
+        self.assertFalse(question["is_liked"], "新建问题时，作者尚未点赞")
 
     def test_create_question_without_token_is_unauthorized(self) -> None:
         response = self.client.post(

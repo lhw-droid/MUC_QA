@@ -1033,12 +1033,11 @@ textarea:focus {
 
 .profile-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   margin-bottom: 16px;
 }
 
-.profile-stats div,
 .profile-stats button {
   display: grid;
   gap: 2px;

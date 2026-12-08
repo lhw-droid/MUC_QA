@@ -958,6 +958,7 @@ async function renderMine() {
 
   const params = new URLSearchParams({ page: String(state.minePage), page_size: String(PAGE_SIZE) });
   const showingAnswers = state.mineType === 'answers';
+  state.mineType = showingAnswers ? 'answers' : 'questions';
   const data = await api(`/users/${me.id}/${state.mineType}?${params}`);
   const name = me.nickname || me.username;
   const avatar = /^https?:\/\//i.test(me.avatar_url || '')
@@ -967,7 +968,7 @@ async function renderMine() {
   $('#view').innerHTML = `<section class="profile-hero"><div class="profile-overlay">
       <div class="profile-avatar">${avatar}</div>
       <div><div class="profile-kicker">民大问答 · 个人空间</div><h2>${esc(name)}</h2>
-      <p>${esc(me.bio || '在这里整理自己的提问、回答和收藏。')}</p></div>
+      <p>${esc(me.bio || '在这里整理自己的提问和回答。')}</p></div>
       <div class="profile-tools">
         <button class="action" id="editProfile">编辑资料</button>
         <button class="action profile-logout" id="logout">退出登录</button>
@@ -976,7 +977,6 @@ async function renderMine() {
     <div class="profile-stats">
       <button data-profile-tab="questions" aria-pressed="${!showingAnswers}"><strong>${me.questions_count || 0}</strong><span>我的提问</span></button>
       <button data-profile-tab="answers" aria-pressed="${showingAnswers}"><strong>${me.answers_count || 0}</strong><span>我的回答</span></button>
-      <button data-profile-tab="saved"><strong>${me.favorites_count || 0}</strong><span>我的收藏</span></button>
     </div>
     ${data.items.length
       ? data.items.map((item) => showingAnswers ? answerResultCard(item) : questionCard(item, true)).join('')
@@ -987,11 +987,7 @@ async function renderMine() {
   $('#editProfile').onclick = () => openProfileEditor(me);
   $$('[data-profile-tab]', $('#view')).forEach((button) => {
     button.onclick = () => {
-      const tab = button.dataset.profileTab;
-      if (tab === 'saved') {
-        location.hash = '#saved';
-        return;
-      }
+      const tab = button.dataset.profileTab === 'answers' ? 'answers' : 'questions';
       state.mineType = tab;
       state.minePage = 1;
       safe(renderMine);
