@@ -377,6 +377,41 @@ class QuestionCrudTests(QuestionHelperMixin, CoreTestCase):
         self.assertIsNone(anonymous.is_liked)
         self.assertIsNone(anonymous.is_favorited)
 
+    def test_view_dedupe_window_and_other_device(self) -> None:
+        _, viewer, _ = self.new_user("qviewwindow")
+        question = self.create_question(viewer)
+        start = 1_700_000_000
+        window = 8 * 60 * 60
+        device_a = "a" * 64
+        device_b = "b" * 64
+
+        with self.session() as session:
+            self.assertTrue(
+                questions_repo.increment_views_once_per_device(
+                    session, question.id, device_a, now_ts=start
+                )
+            )
+            self.assertFalse(
+                questions_repo.increment_views_once_per_device(
+                    session, question.id, device_a, now_ts=start + window - 1
+                )
+            )
+            self.assertTrue(
+                questions_repo.increment_views_once_per_device(
+                    session, question.id, device_b, now_ts=start + 1
+                )
+            )
+            self.assertTrue(
+                questions_repo.increment_views_once_per_device(
+                    session, question.id, device_a, now_ts=start + window
+                )
+            )
+            count = session.query_value(
+                "SELECT views_count FROM questions WHERE id = ?",
+                (question.id,),
+            )
+
+        self.assertEqual(count, 3)
     def test_detail_of_missing_question_returns_404(self) -> None:
         _, viewer, _ = self.new_user("qmissing")
         with self.session() as session:

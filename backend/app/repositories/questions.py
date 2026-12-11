@@ -155,6 +155,31 @@ def increment_views(session: Session, question_id: int, *, amount: int = 1) -> N
     session.execute("UPDATE questions SET views_count = views_count + ? WHERE id = ?", (amount, question_id))
 
 
+def increment_views_once_per_device(
+    session: Session,
+    question_id: int,
+    device_hash: str,
+    *,
+    now_ts: int,
+    window_seconds: int = 8 * 60 * 60,
+) -> bool:
+    """同一问题和浏览器在时间窗内只计一次；返回本次是否计数。"""
+    cursor = session.execute(
+        """
+        INSERT INTO question_view_visits (question_id, device_hash, last_counted_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT (question_id, device_hash)
+        DO UPDATE SET last_counted_at = excluded.last_counted_at
+        WHERE question_view_visits.last_counted_at <= ?
+        """,
+        (question_id, device_hash, now_ts, now_ts - window_seconds),
+    )
+    if cursor.rowcount == 0:
+        return False
+
+    increment_views(session, question_id)
+    return True
+
 def set_solved(session: Session, question_id: int, solved: bool) -> None:
     session.execute(
         "UPDATE questions SET is_solved = ?, updated_at = ? WHERE id = ?",

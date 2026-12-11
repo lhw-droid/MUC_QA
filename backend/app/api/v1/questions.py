@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Optional
 
-from fastapi import APIRouter, Depends, Path, Query, Response, status
+from fastapi import APIRouter, Depends, Header, Path, Query, Response, status
 
 from app.api.deps import CurrentUserDep, OptionalUserDep, SessionDep
 from app.core.pagination import Page, PageParams
@@ -77,16 +77,20 @@ def list_questions(
     "/{question_id}",
     response_model=QuestionDetail,
     summary="问题详情",
-    description="每次调用会累加浏览量；登录后额外返回 is_liked / is_favorited。",
+    description="携带设备编号时，同一浏览器 8 小时内只计一次浏览；未携带时每次计数。登录后额外返回 is_liked / is_favorited。",
     responses=ERROR_RESPONSES,
 )
 def read_question(
     session: SessionDep,
     viewer: OptionalUserDep,
     question_id: Annotated[int, Path(ge=1)],
+    device_id: Optional[str] = Header(
+        default=None, alias="X-MUC-QA-Device-Id", max_length=128
+    ),
 ) -> QuestionDetail:
-    return question_service.get_detail(session, question_id, viewer)
-
+    return question_service.get_detail(
+        session, question_id, viewer, device_id=device_id
+    )
 
 @router.patch(
     "/{question_id}",

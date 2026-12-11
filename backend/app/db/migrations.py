@@ -297,8 +297,22 @@ MIGRATIONS: Tuple[Migration, ...] = (
         postgres_statements=POSTGRES_SCHEMA_STATEMENTS,
     ),
     Migration(version=2, name="seed_default_categories", statements=CATEGORY_SEED_STATEMENTS),
-)
 
+    Migration(
+        version=3,
+        name="create_question_view_visits",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS question_view_visits (
+                question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+                device_hash TEXT NOT NULL,
+                last_counted_at BIGINT NOT NULL,
+                PRIMARY KEY (question_id, device_hash)
+            )
+            """,
+        ),
+    ),
+)
 LATEST_VERSION = MIGRATIONS[-1].version
 
 
