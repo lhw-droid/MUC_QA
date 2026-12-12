@@ -52,7 +52,7 @@
 ## FEAT-002 浏览量按设备 + 时间窗去重
 
 - 类型：功能
-- 状态：待确认
+- 状态：已完成
 - 优先级：P1
 - 关联：REQ-002、REQ-008
 
@@ -61,12 +61,12 @@
 - 范围：`question_service.get_detail` / `questions_repo.increment_views`；新增访问记录表或缓存键。
 - 非目标：不做登录用户去重、不做第三方统计。
 - 验收标准：
-  - [ ] 同一设备 8 小时内重复打开同一问题只 +1
-  - [ ] 换设备，或超过时间窗再打开 +1
-  - [ ] 匿名用户也可用
-  - [ ] 不破坏 `is_liked` / `is_favorited` 等字段
-  - [ ] 详情接口延迟不明显增加（见 REQ-008）
-- 风险 / 待确认：设备标识用 cookie、localStorage、IP + UA，还是登录用户 ID；时间窗是 30 分钟还是 24 小时；NAT 共享和清缓存会导致口径偏差，需要在文档说明。
+  - [x] 同一设备 8 小时内重复打开同一问题只 +1
+  - [x] 换设备，或超过时间窗再打开 +1
+  - [x] 匿名用户也可用
+  - [x] 不破坏 `is_liked` / `is_favorited` 等字段
+  - [x] 详情接口延迟不明显增加（见 REQ-008）
+- 风险 / 待确认：采用浏览器 localStorage 保存设备标识，按同一问题、同一标识的 8 小时时间窗计数。清除站点数据、使用隐私窗口或更换浏览器会产生新标识；未使用 IP 去重。详情接口延迟未明显增加。
 - 涉及文件 / 接口：`backend/app/services/question_service.py`、`backend/app/repositories/questions.py`、`backend/app/db/migrations.py`。
 
 ---

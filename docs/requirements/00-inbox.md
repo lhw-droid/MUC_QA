@@ -11,7 +11,6 @@
 | --- | --- | --- | --- | --- | --- |
 | BUG-003 | 缺陷 | 使用样例数据库时，从回答第二页切回第一页报错 | P1 | 待确认 | [查看](01-defects.md#bug-003) |
 | FEAT-001 | 功能 | 登录支持用户名或邮箱 | P2 | 待确认 | [查看](02-features.md#feat-001) |
-| FEAT-002 | 功能 | 浏览量按设备 + 时间窗去重 | P1 | 待确认 | [查看](02-features.md#feat-002) |
 | FEAT-003 | 改进 | “我的”页面分类高亮 | P3 | 待确认 | [查看](02-features.md#feat-003) |
 | FEAT-004 | 改进 | 气泡提醒改为悬浮提示 | P3 | 待确认 | [查看](02-features.md#feat-004) |
 | FEAT-005 | 改进 | 收藏页默认展示全部收藏 | P3 | 待确认 | [查看](02-features.md#feat-005) |
@@ -39,6 +38,7 @@
 | BUG-007 | 缺陷 | “提问/收藏/我的”栏目左侧“问题分类”点击后跳转至“发现” | P2 | 已完成 | [查看](01-defects.md#bug-007) |
 | Q-001 | 问题 | 公开站点定位：演示还是共享？ | P2 | 已完成 | [查看](03-questions.md#q-001) |
 | Q-002 | 问题 | 数据库选型：SQLite / PostgreSQL / MySQL？ | P2 | 已完成 | [查看](03-questions.md#q-002) |
+| FEAT-002 | 功能 | 浏览量按设备 + 时间窗去重 | P1 | 已完成 | [查看](02-features.md#feat-002) |
 | FEAT-008 | 功能 | 回答来源 / 适用范围 / 信息时间字段 | P2 | 不修复 | [查看](02-features.md#feat-008) |
 | FEAT-009 | 功能 | PostgreSQL / MySQL 支持与迁移 | P2 | 搁置 | [查看](02-features.md#feat-009) |
 | FEAT-010 | 功能 | Nginx / HTTPS / 服务端日志 | P3 | 搁置 | [查看](02-features.md#feat-010) |

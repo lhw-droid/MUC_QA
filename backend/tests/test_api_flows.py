@@ -146,7 +146,24 @@ class QuestionCrudFlowTests(ApiTestCaseBase):
         self.assert_status(second, 200, "第二次查看")
         self.assertEqual(first.body["views_count"], 1)
         self.assertEqual(second.body["views_count"], 2)
+    def test_detail_deduplicates_views_by_device_header(self) -> None:
+        question = self.make_question(self.owner["token"])
+        path = f"/questions/{question['id']}"
+        device_a = {"X-MUC-QA-Device-Id": "a" * 32}
+        device_b = {"X-MUC-QA-Device-Id": "b" * 32}
 
+        first = self.client.get(path, headers=device_a)
+        repeat = self.client.get(path, headers=device_a)
+        other = self.client.get(path, headers=device_b)
+
+        self.assert_status(first, 200)
+        self.assert_status(repeat, 200)
+        self.assert_status(other, 200)
+        self.assertEqual(first.body["views_count"], 1)
+        self.assertEqual(repeat.body["views_count"], 1)
+        self.assertEqual(other.body["views_count"], 2)
+        self.assertIsNone(first.body["is_liked"])
+        self.assertIsNone(first.body["is_favorited"])
     def test_detail_returns_viewer_flags_when_logged_in(self) -> None:
         question = self.make_question(self.owner["token"])
         response = self.client.get(f"/questions/{question['id']}", token=self.other["token"])

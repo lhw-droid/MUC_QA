@@ -21,6 +21,19 @@ const API = window.MUC_QA_API
   || (location.port === '5500'
     ? `http://${location.hostname}:8000/api/v1`
     : localStorage.getItem('muc_qa_api') || 'http://127.0.0.1:8000/api/v1');
+const DEVICE_ID_KEY = 'muc_qa_device_id';
+
+function deviceId() {
+  let id = localStorage.getItem(DEVICE_ID_KEY);
+  if (!/^[0-9a-f]{32}$/.test(id || '')) {
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    id = Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(DEVICE_ID_KEY, id);
+  }
+  return id;
+}
+
 const PAGE_SIZE = 10;
 const ANSWER_PAGE_SIZE = 10;
 
@@ -243,6 +256,9 @@ function errorMessage(status, data) {
 async function request(path, method = 'GET', body) {
   const headers = { 'Content-Type': 'application/json' };
   if (token()) headers.Authorization = `Bearer ${token()}`;
+  if (method === 'GET' && /^\/questions\/\d+$/.test(path)) {
+    headers['X-MUC-QA-Device-Id'] = deviceId();
+  }
   const response = await fetch(API + path, {
     method,
     headers,
@@ -1609,8 +1625,16 @@ function demoApi(path, method = 'GET', body) {
   if (match) {
     const question = demoQuestion(store, match[1]);
     if (method === 'GET') {
-      question.views_count = (question.views_count || 0) + 1;
-      saveDemo(store);
+      const now = Date.now();
+      if (!store.view_visits) store.view_visits = {};
+      const lastCounted = Number(store.view_visits[question.id] || 0);
+
+      if (!lastCounted || now - lastCounted >= 8 * 60 * 60 * 1000) {
+        question.views_count = (question.views_count || 0) + 1;
+        store.view_visits[question.id] = now;
+        saveDemo(store);
+      }
+
       return demoQuestionDetail(store, question, viewer);
     }
     const user = demoAuthUser(store);
