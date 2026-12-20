@@ -21,6 +21,19 @@ const API = window.MUC_QA_API
   || (location.port === '5500'
     ? `http://${location.hostname}:8000/api/v1`
     : localStorage.getItem('muc_qa_api') || 'http://127.0.0.1:8000/api/v1');
+const DEVICE_ID_KEY = 'muc_qa_device_id';
+
+function deviceId() {
+  let id = localStorage.getItem(DEVICE_ID_KEY);
+  if (!/^[0-9a-f]{32}$/.test(id || '')) {
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    id = Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(DEVICE_ID_KEY, id);
+  }
+  return id;
+}
+
 const PAGE_SIZE = 10;
 const ANSWER_PAGE_SIZE = 10;
 
@@ -243,6 +256,9 @@ function errorMessage(status, data) {
 async function request(path, method = 'GET', body) {
   const headers = { 'Content-Type': 'application/json' };
   if (token()) headers.Authorization = `Bearer ${token()}`;
+  if (method === 'GET' && /^\/questions\/\d+$/.test(path)) {
+    headers['X-MUC-QA-Device-Id'] = deviceId();
+  }
   const response = await fetch(API + path, {
     method,
     headers,
@@ -372,26 +388,6 @@ function answerResultCard(answer) {
 
 /* 首页/搜索--------------------------------------------------------------- */
 
-function renderCategoryNav() {
-  const nav = $('#categoryNav');
-  if (!nav) return;
-  const items = [{ slug: '', name: '全部' }, ...state.categories];
-  nav.innerHTML = items.map((category) => {
-    const slug = category.slug || '';
-    return `<a class="category-link ${slug === state.category ? 'active' : ''}" href="#home" data-cat="${esc(slug)}"><span>${esc(category.name || '全部')}</span><span>›</span></a>`;
-  }).join('');
-  $$('[data-cat]', nav).forEach((link) => {
-    link.onclick = (event) => {
-      event.preventDefault();
-      state.category = link.dataset.cat;
-      state.q = '';
-      state.page = 1;
-      if (location.hash === '#home' || location.hash === '') renderHome();
-      else location.hash = '#home';
-    };
-  });
-}
-
 function applyHomeFilters() {
   state.q = String($('#search').value || '').trim();
   if ($('#categorySelect')) state.category = $('#categorySelect').value;
@@ -403,7 +399,6 @@ function applyHomeFilters() {
 
 async function renderHome() {
   await loadCategories();
-  renderCategoryNav();
   const searching = Boolean(state.q.trim());
   const controls = searching
     ? `<select id="searchType">${searchTypeOptions()}</select>
@@ -958,6 +953,7 @@ async function renderMine() {
 
   const params = new URLSearchParams({ page: String(state.minePage), page_size: String(PAGE_SIZE) });
   const showingAnswers = state.mineType === 'answers';
+  state.mineType = showingAnswers ? 'answers' : 'questions';
   const data = await api(`/users/${me.id}/${state.mineType}?${params}`);
   const name = me.nickname || me.username;
   const avatar = /^https?:\/\//i.test(me.avatar_url || '')
@@ -967,7 +963,7 @@ async function renderMine() {
   $('#view').innerHTML = `<section class="profile-hero"><div class="profile-overlay">
       <div class="profile-avatar">${avatar}</div>
       <div><div class="profile-kicker">民大问答 · 个人空间</div><h2>${esc(name)}</h2>
-      <p>${esc(me.bio || '在这里整理自己的提问、回答和收藏。')}</p></div>
+      <p>${esc(me.bio || '在这里整理自己的提问和回答。')}</p></div>
       <div class="profile-tools">
         <button class="action" id="editProfile">编辑资料</button>
         <button class="action profile-logout" id="logout">退出登录</button>
@@ -976,7 +972,6 @@ async function renderMine() {
     <div class="profile-stats">
       <button data-profile-tab="questions" aria-pressed="${!showingAnswers}"><strong>${me.questions_count || 0}</strong><span>我的提问</span></button>
       <button data-profile-tab="answers" aria-pressed="${showingAnswers}"><strong>${me.answers_count || 0}</strong><span>我的回答</span></button>
-      <button data-profile-tab="saved"><strong>${me.favorites_count || 0}</strong><span>我的收藏</span></button>
     </div>
     ${data.items.length
       ? data.items.map((item) => showingAnswers ? answerResultCard(item) : questionCard(item, true)).join('')
@@ -987,11 +982,7 @@ async function renderMine() {
   $('#editProfile').onclick = () => openProfileEditor(me);
   $$('[data-profile-tab]', $('#view')).forEach((button) => {
     button.onclick = () => {
-      const tab = button.dataset.profileTab;
-      if (tab === 'saved') {
-        location.hash = '#saved';
-        return;
-      }
+      const tab = button.dataset.profileTab === 'answers' ? 'answers' : 'questions';
       state.mineType = tab;
       state.minePage = 1;
       safe(renderMine);
@@ -1634,8 +1625,16 @@ function demoApi(path, method = 'GET', body) {
   if (match) {
     const question = demoQuestion(store, match[1]);
     if (method === 'GET') {
-      question.views_count = (question.views_count || 0) + 1;
-      saveDemo(store);
+      const now = Date.now();
+      if (!store.view_visits) store.view_visits = {};
+      const lastCounted = Number(store.view_visits[question.id] || 0);
+
+      if (!lastCounted || now - lastCounted >= 8 * 60 * 60 * 1000) {
+        question.views_count = (question.views_count || 0) + 1;
+        store.view_visits[question.id] = now;
+        saveDemo(store);
+      }
+
       return demoQuestionDetail(store, question, viewer);
     }
     const user = demoAuthUser(store);
@@ -2067,7 +2066,6 @@ window.addEventListener('hashchange', render);
   }
 
   await loadCategories();
-  renderCategoryNav();
   renderHeader();
   if (!location.hash.startsWith('#question/')) showGuideIfNeeded();
   render();

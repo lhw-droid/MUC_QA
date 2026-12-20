@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
+import time
+
 from typing import Any, Dict, List, Optional, Sequence
 
 from app.core.context import CurrentUser
@@ -99,20 +102,34 @@ def list_questions(
     )
     return Page.build(to_brief_list(session, rows), total, page, page_size)
 
-
 def get_detail(
     session: Session,
     question_id: int,
     viewer: Optional[CurrentUser],
     *,
     count_view: bool = True,
+    device_id: Optional[str] = None,
 ) -> QuestionDetail:
     row = get_row_or_404(session, question_id)
-    if count_view:
-        questions_repo.increment_views(session, question_id)
-        row["views_count"] = int(row.get("views_count") or 0) + 1
-    return to_detail(session, row, viewer)
 
+    if count_view:
+        if device_id:
+            device_hash = hashlib.sha256(device_id.encode("utf-8")).hexdigest()
+            questions_repo.increment_views_once_per_device(
+                session, question_id, device_hash, now_ts=int(time.time())
+            )
+        else:
+            questions_repo.increment_views(session, question_id)
+
+        row["views_count"] = int(
+            session.query_value(
+                "SELECT views_count FROM questions WHERE id = ?",
+                (question_id,),
+                default=0,
+            )
+        )
+
+    return to_detail(session, row, viewer)
 
 def update(
     session: Session, viewer: CurrentUser, question_id: int, payload: QuestionUpdateRequest

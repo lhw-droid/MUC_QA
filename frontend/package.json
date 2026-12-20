@@ -1,0 +1,9 @@
+{
+  "name": "muc-qa-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MUC_QA 前端页面与 Node 内置测试运行器的单元测试",
+  "scripts": {
+    "test": "node tests/app.unit.test.js"
+  }
+}

@@ -7,7 +7,7 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `app.html` | 真正的单页应用（顶栏、侧边栏、路由容器、登录弹窗） |
+| `app.html` | 真正的单页应用（顶栏、路由容器、登录弹窗） |
 | `app.js` | 全部前端逻辑：hash 路由、接口调用、个人演示模式 |
 | `style.css` | 全站样式（含移动端断点） |
 | `index.html` | 跳转页，自动进入 `app.html` 并保留 hash |
@@ -77,6 +77,24 @@
   | 问题、回答、点赞、收藏 | 保存在当前浏览器 |保存在后端数据库 |
   | 留言 / 追问 | 可用，仅当前浏览器可见 | 暂不可用 |
   | 回答来源信息 | 可填写，仅当前浏览器保存 | 暂不可用 |
+
+## 单元测试
+
+需要 Node.js 18+，不需要安装第三方依赖。在 `frontend` 目录执行：
+
+```powershell
+node tests/app.unit.test.js
+```
+
+或：
+
+```powershell
+npm test
+```
+
+- 测试代码：[`tests/app.unit.test.js`](tests/app.unit.test.js)
+- 测试用例：[`../docs/testing/frontend-unit-test-cases.md`](../docs/testing/frontend-unit-test-cases.md)
+- 测试结果：[`../docs/testing/frontend-unit-test-results.md`](../docs/testing/frontend-unit-test-results.md)
 
 ## 已知限制
 
